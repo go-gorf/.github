@@ -1,153 +1,54 @@
-# Golang Rest Framework (Gorf)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/logo-light.svg" alt="gorf" width="190">
+  </picture>
+</p>
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/go-gorf/gorf/go.yml?branch=main&style=for-the-badge)](https://github.com/go-gorf/gorf/actions?workflow=build)
-[![](http://img.shields.io/badge/godoc-reference-5272B4.svg?style=for-the-badge)](https://pkg.go.dev/github.com/go-gorf/gorf) 
+<p align="center">A Django inspired REST framework for Go, built on <a href="https://github.com/gin-gonic/gin">Gin</a>.</p>
 
-Django inspired Rest Framework for Golang.
+<p align="center">
+  <a href="https://go-gorf.github.io/gorf/">Guide</a> ·
+  <a href="https://go-gorf.github.io/gorf/tutorial/">Tutorial</a> ·
+  <a href="https://pkg.go.dev/github.com/go-gorf/gorf">API reference</a> ·
+  <a href="https://github.com/go-gorf/gorf">Source</a>
+</p>
 
-## Vision
+Describe a model once, and gorf serves it as a REST resource: list, create,
+retrieve, update and delete, with validation, permissions, pagination,
+filtering, search, ordering and an OpenAPI document.
 
-Introducing Gorf, the Golang REST API framework that empowers developers to easily create and reuse modular apps. 
-Inspired by the simplicity and flexibility of Python Django, Gorf utilizes the full MVC architecture, providing
-dedicated model, URL, and view files for effortless understanding. Gorf's plug and play app concept enables infinite 
-scalability and customization, making Gorf the go-to solution for anyone looking to kickstart a new project in Golang.
-Join our community and contribute your ideas and innovations to build a framework that streamlines the development process for all.
+```go
+type Todo struct {
+	gormi.Model
+	Title string `json:"title" binding:"required,max=200"`
+	Done  bool   `json:"done"`
+}
 
-Features
+todos := &gorf.ViewSet[Todo]{
+	Repo:         gormi.MustRepository[Todo](db),
+	Permissions:  []gorf.Permission{gorf.IsAuthenticatedOrReadOnly},
+	FilterFields: []string{"done"},
+	SearchFields: []string{"title"},
+}
+todos.Register(r.Group("/api"), "/todos")
+```
 
-* Generic
-* Simplicity
-* Based on known architecture
-* Reusability
-* Support for apps
-* Custom database backends
-* More feature work in progress
+- **Projects and apps**, as in Django: an app written for one project can be registered in another.
+- **Sign-in your way**: users in your own database, any OpenID Connect provider, Amazon Cognito, or an authenticator of your own.
+- **An admin for every project**, compiled into your program: nothing else to deploy.
+- **One command to start**: `gorf init shop`.
 
-## Installation
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/admin-list-dark.png">
+  <img src="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/admin-list-light.png" alt="The admin's list of todos">
+</picture>
+
 ```bash
-go get github.com/go-gorf/gorf
-```
-Install gorf auth app
-```bash
-go get github.com/go-gorf/auth
+go install github.com/go-gorf/gorf/cmd/gorf@latest
+gorf init shop
+cd shop && gorf run
 ```
 
-
-
-## Tutorial
-
-Firstly, Create a new main package with following code
-
-``` go
-package main
-
-import (
-	"log"
-)
-
-func main() {
-	r := BootstrapRouter()
-	err := r.Run()
-	if err != nil {
-		log.Fatal("Unable to create the gin server")
-	} // listen and serve on 0.0.0.0:8080 (for windows "localhost:8080")
-}
-```
-
-## settings.go
-Next, Create a settings.go file in the main package with the following code snippet
-
-``` go title="settings.go"
-package main
-
-import (
-	"github.com/gin-gonic/gin"
-	"github.com/go-gorf/auth"
-	"github.com/go-gorf/gorf"
-)
-
-// add all the apps
-var apps = []gorf.GorfApp{
-	&auth.AuthApp,
-}
-
-func LoadSettings() {
-	// jwt secret key
-	gorf.Settings.SecretKey = "GOo8Rs8ht7qdxv6uUAjkQuopRGnql2zWJu08YleBx6pEv0cQ09a"
-	gorf.Settings.DbConf = &gorf.SqliteBackend{
-		Name: "db.sqlite",
-	}
-}
-
-// bootstrap server
-func BootstrapRouter() *gin.Engine {
-	gorf.Apps = append(apps)
-	LoadSettings()
-	gorf.InitializeDatabase()
-	gorf.SetupApps()
-	r := gin.Default()
-	gorf.RegisterApps(r)
-	return r
-}
-```
-
-## Write your own apps
-
-Create a new package named "hello"
-
-add app.go file
-
-``` go
-package hello
-
-import (
-	"github.com/go-gorf/gorf"
-)
-
-func setup() error {
-	// Add setup here
-	return nil
-}
-
-var HelloApp = gorf.GorfBaseApp{
-	Name:         "Hello",
-	RouteHandler: Urls,
-	SetUpHandler: setup,
-}
-
-```
-
-add urls.go file
-
-``` go
-package hello
-
-import "github.com/gin-gonic/gin"
-
-func Urls(r *gin.Engine) {
-	r.POST("/hello", Hello)
-}
-```
-
-add views.go file
-
-``` go
-package hello
-
-import (
-	"github.com/gin-gonic/gin"
-	"net/http"
-)
-
-func Hello(ctx *gin.Context) {
-	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Hello world",
-	})
-}
-
-```
-## Check the Gorf project template
-
-
-[https://github.com/go-gorf/template](https://github.com/go-gorf/template)
-
+Everything lives in one repository, [go-gorf/gorf](https://github.com/go-gorf/gorf):
+the framework, sign-in, the admin and the `gorf` command.

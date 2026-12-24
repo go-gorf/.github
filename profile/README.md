@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/logo-dark.svg">
-    <img src="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/logo-light.svg" alt="gorf" width="190">
+    <img src="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/logo-light.svg" alt="GORF" width="200">
   </picture>
 </p>
 

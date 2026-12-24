@@ -37,7 +37,7 @@ todos.Register(r.Group("/api"), "/todos")
 - **Projects and apps**, as in Django: an app written for one project can be registered in another.
 - **Sign-in your way**: users in your own database, any OpenID Connect provider, Amazon Cognito, or an authenticator of your own.
 - **An admin for every project**, compiled into your program: nothing else to deploy.
-- **One command to start**: `gorf init shop`.
+- **One command to start**: `gorf startproject shop`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/go-gorf/gorf/main/docs/img/admin-list-dark.png">
@@ -46,8 +46,8 @@ todos.Register(r.Group("/api"), "/todos")
 
 ```bash
 go install github.com/go-gorf/gorf/cmd/gorf@latest
-gorf init shop
-cd shop && gorf run
+gorf startproject shop
+cd shop && gorf runserver
 ```
 
 Everything lives in one repository, [go-gorf/gorf](https://github.com/go-gorf/gorf):
